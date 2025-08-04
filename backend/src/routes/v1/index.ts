@@ -8,11 +8,20 @@
  * - Phù hợp cho các công cụ giám sát (health check) hoặc client ping thử.
  */
 
+/**
+ * Node modules
+ */
+
 import { Router } from 'express';
 const router = Router();
 
 /**
- * Route route
+ * Routes
+ */
+import authRoutes from '@/routes/v1/auth';
+
+/**
+ * Root route
  */
 router.get('/', (req, res) => {
   res.json({
@@ -23,5 +32,9 @@ router.get('/', (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+router.use('/auth', authRoutes);
+
+
 
 export default router;

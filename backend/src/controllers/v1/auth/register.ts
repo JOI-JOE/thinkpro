@@ -1,0 +1,89 @@
+/**
+ * Custom modules
+ */
+import { generateAccessToken, generateRefreshToken } from '@/lib/jwt';
+import { logger } from '@/lib/winston';
+import { HTTPSTATUS } from '@/config/http.config';
+import { getUsername } from '@/utils';
+/**
+ * Models
+ */
+import User from '@/models/user.model';
+import Token from '@/models/token.model';
+
+/**
+ * Types
+ */
+import type { Request, Response } from 'express';
+import { IUser } from '@/models/user.model';
+import { config } from '@/config';
+import { Permissions } from '@/enums/role.enum';
+import { registerSchema } from '@/validation/auth.validate';
+import { asyncHandler } from '@/middlewares/asyncHandler.middleware';
+
+const register = asyncHandler(
+  async (req: Request, res: Response): Promise<void> => {
+    const { email, password, role } = registerSchema.parse({
+      ...req.body,
+    });
+
+    if (
+      role.includes(Permissions.ADMIN) &&
+      !config.WHITELIST_ADMINS_MAIL.includes(email)
+    ) {
+      res.status(HTTPSTATUS.FORBIDDEN).json({
+        code: 'AuthorizationError',
+        message: 'You cannot register as an admin',
+      });
+
+      logger.warn(
+        `User with email ${email} tried to register as an admin but is not in the whitelist`,
+      );
+
+      return;
+    }
+
+    const username = getUsername();
+
+    const newUser = await User.create({
+      username,
+      email,
+      password,
+      role,
+    });
+
+    // Generate access token and refresh token for new user
+    const accessToken = generateAccessToken(newUser._id);
+    const refreshToken = generateRefreshToken(newUser._id);
+
+    // Store refresh token in db
+    await Token.create({ token: refreshToken, userId: newUser._id });
+    logger.info('Refresh token created for user', {
+      userId: newUser._id,
+      token: refreshToken,
+    });
+
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: config.NODE_ENV === 'production',
+      sameSite: 'strict',
+    });
+
+    res.status(HTTPSTATUS.CREATED).json({
+      user: {
+        user: newUser.username,
+        email: newUser.email,
+        role: newUser.role,
+      },
+      accessToken,
+    });
+
+    logger.info('User registered successfully', {
+      user: newUser.username,
+      email: newUser.email,
+      role: newUser.role,
+    });
+  },
+);
+
+export default register;

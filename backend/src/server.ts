@@ -13,6 +13,7 @@ import { config } from '@/config';
 import limiter from '@/lib/express_rate_limits';
 import { connectToDatabase, disconnectFromDatabase } from './lib/mongoose';
 import { logger } from '@/lib/winston';
+import { errorHandler } from '@/middlewares/errorHandler.middleware';
 
 /**
  * Router
@@ -87,6 +88,8 @@ app.use(limiter);
     await connectToDatabase();
 
     app.use('/api/v1', v1Routes);
+
+    app.use(errorHandler);
 
     app.listen(config.PORT, () => {
       logger.info(`Server running http://localhost:${config.PORT}`);

@@ -4,6 +4,11 @@
 import { Router } from 'express';
 
 /**
+ * Controllers
+ */
+import register from '@/controllers/v1/auth/register';
+
+/**
  * Middlewares
  */
 
@@ -13,4 +18,7 @@ import { Router } from 'express';
 
 const router = Router();
 
+router.post('/register', register);
+
+// router.post('/login', login);
 export default router;

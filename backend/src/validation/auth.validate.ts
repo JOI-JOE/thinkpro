@@ -1,0 +1,23 @@
+/**
+ * Node modules
+ */
+import { Permissions } from '@/enums/role.enum';
+import { z } from 'zod';
+
+export const emailSchema = z
+  .string()
+  .trim()
+  .email('Invalid email address')
+  .max(255);
+
+export const passportSchema = z.string().trim().min(4);
+
+export const roleSchema = z.enum(
+  Object.values(Permissions) as [string, ...string[]],
+);
+
+export const registerSchema = z.object({
+  email: emailSchema,
+  password: passportSchema,
+  role: roleSchema,
+});
