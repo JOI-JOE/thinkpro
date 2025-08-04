@@ -20,6 +20,7 @@ import { config } from '@/config';
 import { Permissions } from '@/enums/role.enum';
 import { registerSchema } from '@/validation/auth.validate';
 import { asyncHandler } from '@/middlewares/asyncHandler.middleware';
+import { ConflictException } from '@/utils/appError';
 
 type UserData = Pick<IUser, 'email' | 'password' | 'role'>;
 
@@ -33,16 +34,17 @@ const register = asyncHandler(
       role.includes(Permissions.ADMIN) &&
       !config.WHITELIST_ADMINS_MAIL.includes(email)
     ) {
-      res.status(HTTPSTATUS.FORBIDDEN).json({
-        code: 'AuthorizationError',
-        message: 'You cannot register as an admin',
-      });
-
       logger.warn(
         `User with email ${email} tried to register as an admin but is not in the whitelist`,
       );
 
-      return;
+      throw new ConflictException('You cannot register as an admin');
+    }
+
+    const existingUser = await User.findOne({ email });
+
+    if (existingUser) {
+      throw new ConflictException('Email already exists');
     }
 
     const username = getUsername();

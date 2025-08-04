@@ -38,7 +38,7 @@ export class AppError extends Error {
   ) {
     // gọi đến constructor của class cha (ở đây là Error)
     // nếu không gọi message thì nó sẽ báo lỗi khi kế thừa
-    
+
     super(message);
     this.statusCode = statusCode;
     this.errorCode = errorCode;
@@ -97,6 +97,16 @@ export class UnauthorizedException extends AppError {
       message,
       HTTPSTATUS.UNAUTHORIZED,
       errorCode || ErrorCodeEnum.ACCESS_UNAUTHORIZED,
+    );
+  }
+}
+
+export class ConflictException extends AppError {
+  constructor(message = 'Conflict', errorCode?: ErrorCodeEnumType) {
+    super(
+      message,
+      HTTPSTATUS.CONFLICT,
+      errorCode || ErrorCodeEnum.DATA_CONFLICT,
     );
   }
 }

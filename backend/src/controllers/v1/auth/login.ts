@@ -14,6 +14,7 @@ import Token from '@/models/token.model';
 import { asyncHandler } from '@/middlewares/asyncHandler.middleware';
 import { loginSchema } from '@/validation/auth.validate';
 import { HTTPSTATUS } from '@/config/http.config';
+import { NotFoundException, UnauthorizedException } from '@/utils/appError';
 
 type UserData = Pick<IUser, 'email' | 'password'>;
 
@@ -27,17 +28,16 @@ const login = asyncHandler(
       .exec();
 
     if (!user) {
-      res.status(HTTPSTATUS.NOT_FOUND).json({
-        code: 'NotFound',
-        message: 'User not found',
-      });
-      return;
+      logger.warn(`Login failed: User with email ${email} not found`);
+
+      throw new NotFoundException('User not found');
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      res.status(HTTPSTATUS.UNAUTHORIZED);
-      throw new Error('Invalid email or password');
+      logger.warn(`Login failed: Invalid password for email ${email}`);
+
+      throw new UnauthorizedException('Invalid email or password');
     }
 
     // Generate access token and refresh token for new user

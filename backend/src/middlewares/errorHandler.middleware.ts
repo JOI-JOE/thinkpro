@@ -24,6 +24,8 @@ import { ErrorCodeEnum } from '@/enums/error-code.enum';
 import { logger } from '@/lib/winston';
 import { AppError } from '@/utils/appError';
 import { config } from '@/config';
+import { JsonWebTokenError, TokenExpiredError } from 'jsonwebtoken';
+import { MongooseError } from 'mongoose';
 
 // Hàm xử lý lỗi validate từ Zod và trả về response lỗi chuẩn cho client
 const formatZodError = (res: Response, error: z.ZodError) => {
@@ -63,18 +65,17 @@ export const errorHandler: ErrorRequestHandler = (
     });
   }
 
-  // Handle MongoDB CastError (ID không hợp lệ)
-  if (error.name === 'CastError') {
-    return res.status(HTTPSTATUS.BAD_REQUEST).json({
-      message: 'Invalid ID format',
+  if (error instanceof TokenExpiredError) {
+    return res.status(HTTPSTATUS.UNAUTHORIZED).json({
+      message: 'Refresh token expired, please login again',
+      errorCode: ErrorCodeEnum.AUTH_TOKEN_EXPIRED,
     });
   }
 
-  // Handle MongoDB Duplicate Key Error (trùng key)
-  if (error.code === 11000) {
-    return res.status(HTTPSTATUS.CONFLICT).json({
-      message: 'Duplicate key error',
-      errorCode: ErrorCodeEnum.DUPLICATE_KEY,
+  if (error instanceof JsonWebTokenError) {
+    return res.status(HTTPSTATUS.UNAUTHORIZED).json({
+      message: 'Refresh token expired, please login ',
+      errorCode: ErrorCodeEnum.AUTH_INVALID_TOKEN,
     });
   }
 
