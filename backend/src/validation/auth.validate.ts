@@ -21,3 +21,8 @@ export const registerSchema = z.object({
   password: passportSchema,
   role: roleSchema,
 });
+
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: passportSchema,
+});

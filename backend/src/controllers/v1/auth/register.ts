@@ -21,11 +21,13 @@ import { Permissions } from '@/enums/role.enum';
 import { registerSchema } from '@/validation/auth.validate';
 import { asyncHandler } from '@/middlewares/asyncHandler.middleware';
 
+type UserData = Pick<IUser, 'email' | 'password' | 'role'>;
+
 const register = asyncHandler(
   async (req: Request, res: Response): Promise<void> => {
     const { email, password, role } = registerSchema.parse({
       ...req.body,
-    });
+    }) as UserData;
 
     if (
       role.includes(Permissions.ADMIN) &&
