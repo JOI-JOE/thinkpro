@@ -6,13 +6,14 @@ import bcrypt from 'bcrypt';
 import { generateAccessToken, generateRefreshToken } from '@/lib/jwt';
 import { logger } from '@/lib/winston';
 import { config } from '@/config';
+
 /**
  * Models
  */
 import User, { IUser } from '@/models/user.model';
 import Token from '@/models/token.model';
 import { asyncHandler } from '@/middlewares/asyncHandler.middleware';
-import { loginSchema } from '@/validation/auth.validate';
+import { loginSchema } from '@/dtos/auth.dto';
 import { HTTPSTATUS } from '@/config/http.config';
 import { NotFoundException, UnauthorizedException } from '@/utils/appError';
 

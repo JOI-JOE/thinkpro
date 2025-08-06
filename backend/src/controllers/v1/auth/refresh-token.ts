@@ -29,6 +29,12 @@ const refreshToken = asyncHandler(async (req: Request, res: Response) => {
   const tokenExist = await Token.exists({ token: refreshToken });
 
   if (!tokenExist) {
+    logger.error(`[Auth] Invalid refresh token attempt`, {
+      message: 'Refresh token not found in database',
+      token: refreshToken, // Nếu token không nhạy cảm, hoặc chỉ log một phần
+      action: 'refresh_token',
+    });
+
     throw new UnauthorizedException('Invalid refresh token');
   }
 

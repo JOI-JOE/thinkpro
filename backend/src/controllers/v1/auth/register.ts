@@ -18,7 +18,7 @@ import type { Request, Response } from 'express';
 import { IUser } from '@/models/user.model';
 import { config } from '@/config';
 import { Permissions } from '@/enums/role.enum';
-import { registerSchema } from '@/validation/auth.validate';
+import { registerSchema } from '@/dtos/auth.dto';
 import { asyncHandler } from '@/middlewares/asyncHandler.middleware';
 import { ConflictException } from '@/utils/appError';
 
@@ -35,7 +35,7 @@ const register = asyncHandler(
       !config.WHITELIST_ADMINS_MAIL.includes(email)
     ) {
       logger.warn(
-        `User with email ${email} tried to register as an admin but is not in the whitelist`,
+        `[Register] Unauthorized admin registration attempt: ${email} is not in the whitelist.`,
       );
 
       throw new ConflictException('You cannot register as an admin');
@@ -44,6 +44,10 @@ const register = asyncHandler(
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
+      logger.warn(
+        `[Register] Duplicate email attempt: ${email} already exists.`,
+      );
+
       throw new ConflictException('Email already exists');
     }
 

@@ -29,15 +29,10 @@ const userSchema = new Schema<IUser>(
   {
     username: {
       type: String,
+      unique: true,
       required: false,
-      trim: true,
     },
     email: {
-      // cách cũ vì tôi đã sử lý lỗi tổng ở chỗ khác
-      // type: String,
-      // required: [true, 'Email is required'],
-      // maxLength: [50, 'Email must be less than 50 characters'],
-      // unique: [true, 'Email must be unique'],
       type: String,
       required: true,
       unique: true,

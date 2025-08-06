@@ -58,7 +58,17 @@ export class HttpException extends AppError {
   }
 }
 
-export class InternalServerException extends AppError {
+export class ForbiddenException extends HttpException {
+  constructor(message = 'Forbidden Source', errorCode?: ErrorCodeEnumType) {
+    super(
+      message,
+      HTTPSTATUS.FORBIDDEN,
+      errorCode || ErrorCodeEnum.RESOURCE_NOT_FOUND,
+    );
+  }
+}
+
+export class InternalServerException extends HttpException {
   constructor(
     message = 'Internal Server Error',
     errorCode?: ErrorCodeEnumType,
@@ -71,7 +81,7 @@ export class InternalServerException extends AppError {
   }
 }
 
-export class NotFoundException extends AppError {
+export class NotFoundException extends HttpException {
   constructor(message = 'Resource not found', errorCode?: ErrorCodeEnumType) {
     super(
       message,
@@ -81,7 +91,7 @@ export class NotFoundException extends AppError {
   }
 }
 
-export class BadRequestException extends AppError {
+export class BadRequestException extends HttpException {
   constructor(message = 'Bad Request', errorCode?: ErrorCodeEnumType) {
     super(
       message,
@@ -91,7 +101,7 @@ export class BadRequestException extends AppError {
   }
 }
 
-export class UnauthorizedException extends AppError {
+export class UnauthorizedException extends HttpException {
   constructor(message = 'Unauthorized Access', errorCode?: ErrorCodeEnumType) {
     super(
       message,
@@ -101,7 +111,7 @@ export class UnauthorizedException extends AppError {
   }
 }
 
-export class ConflictException extends AppError {
+export class ConflictException extends HttpException {
   constructor(message = 'Conflict', errorCode?: ErrorCodeEnumType) {
     super(
       message,

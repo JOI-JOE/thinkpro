@@ -3,7 +3,6 @@
  */
 import dotenv from 'dotenv';
 import { getEnv } from 'src/utils/get-env';
-import jwt from 'jsonwebtoken';
 /**
  * Types
  */
@@ -27,6 +26,8 @@ const envConfig = () => ({
     'haungodang2003@gmail.com',
     'kerenzadon109@gmail.com',
   ],
+  defaultResLimit: 20,
+  defaultResOffset: 0,
 });
 
 export const config = envConfig();

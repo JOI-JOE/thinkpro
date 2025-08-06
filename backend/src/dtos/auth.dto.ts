@@ -26,3 +26,11 @@ export const loginSchema = z.object({
   email: emailSchema,
   password: passportSchema,
 });
+
+export const updateUserSchema = z.object({
+  username: z.string().min(3).max(30).optional(),
+  phoneNumber: z
+    .string()
+    .regex(/^\d{9,15}$/, 'Invalid phone number format')
+    .optional(),
+});

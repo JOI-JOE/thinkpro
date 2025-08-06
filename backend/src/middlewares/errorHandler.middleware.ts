@@ -15,6 +15,7 @@
  */
 import { ErrorRequestHandler, Response } from 'express';
 import { z, ZodError } from 'zod';
+import { MongoServerError } from 'mongodb';
 
 /**
  * Custom
@@ -33,10 +34,16 @@ const formatZodError = (res: Response, error: z.ZodError) => {
     field: err.path.join('.'),
     message: err.message,
   }));
+
   return res.status(HTTPSTATUS.BAD_REQUEST).json({
+    success: false,
     message: 'Validation failed',
-    errors: errors,
-    errorCode: ErrorCodeEnum.VALIDATION_ERROR,
+    error: {
+      message: 'Validation failed',
+      code: ErrorCodeEnum.VALIDATION_ERROR,
+      status: HTTPSTATUS.BAD_REQUEST,
+    },
+    errors, // vẫn giữ nếu bạn cần render field cụ thể phía frontend
   });
 };
 
@@ -50,7 +57,13 @@ export const errorHandler: ErrorRequestHandler = (
 
   if (error instanceof SyntaxError) {
     return res.status(HTTPSTATUS.BAD_REQUEST).json({
+      success: false,
       message: 'Invalid json format. Please check your request',
+      error: {
+        message: 'Invalid json format',
+        code: ErrorCodeEnum.VALIDATION_ERROR,
+        status: HTTPSTATUS.BAD_REQUEST,
+      },
     });
   }
 
@@ -60,30 +73,68 @@ export const errorHandler: ErrorRequestHandler = (
 
   if (error instanceof AppError) {
     return res.status(error.statusCode).json({
+      success: false,
       message: error.message,
-      errorCode: error.errorCode,
+      error: {
+        message: error.message,
+        code: error.errorCode || ErrorCodeEnum.INTERNAL_SERVER_ERROR,
+        status: error.statusCode,
+      },
+    });
+  }
+
+  if (
+    error instanceof MongoServerError &&
+    error.code === 11000 &&
+    error.keyValue
+  ) {
+    const field = Object.keys(error.keyValue)[0];
+    return res.status(HTTPSTATUS.CONFLICT).json({
+      success: false,
+      message: `${field} already exists`,
+      error: {
+        message: `${field} already exists`,
+        code: ErrorCodeEnum.DATA_CONFLICT,
+        status: HTTPSTATUS.CONFLICT,
+      },
     });
   }
 
   if (error instanceof TokenExpiredError) {
     return res.status(HTTPSTATUS.UNAUTHORIZED).json({
+      success: false,
       message: 'Refresh token expired, please login again',
-      errorCode: ErrorCodeEnum.AUTH_TOKEN_EXPIRED,
+      error: {
+        message: 'Token expired',
+        code: ErrorCodeEnum.AUTH_TOKEN_EXPIRED,
+        status: HTTPSTATUS.UNAUTHORIZED,
+      },
     });
   }
 
   if (error instanceof JsonWebTokenError) {
     return res.status(HTTPSTATUS.UNAUTHORIZED).json({
-      message: 'Refresh token expired, please login ',
-      errorCode: ErrorCodeEnum.AUTH_INVALID_TOKEN,
+      success: false,
+      message: 'Invalid token',
+      error: {
+        message: 'Invalid token',
+        code: ErrorCodeEnum.AUTH_INVALID_TOKEN,
+        status: HTTPSTATUS.UNAUTHORIZED,
+      },
     });
   }
 
+  // fallback error
   logger.error(`Unhandled error at ${req.method} ${req.path}`, error);
 
   return res.status(HTTPSTATUS.INTERNAL_SERVER_ERROR).json({
+    success: false,
     message: 'Internal Server Error',
-    error: error?.message || 'Unknown error occurred',
+    error: {
+      message: error?.message || 'Unknown error occurred',
+      code: ErrorCodeEnum.INTERNAL_SERVER_ERROR,
+      status: HTTPSTATUS.INTERNAL_SERVER_ERROR,
+    },
     ...(config.NODE_ENV === 'development' && { stack: error.stack }),
   });
 };
