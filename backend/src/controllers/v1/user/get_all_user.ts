@@ -24,7 +24,7 @@ import { BadRequestException } from '@/utils/appError';
 
 const getAllUser = asyncHandler(
   async (req: Request, res: Response): Promise<void> => {
-    const result = baseQuerySchema.safeParse(req.body);
+    const result = baseQuerySchema.safeParse({ ...req.body });
     const total = await User.countDocuments();
 
     if (!result.success) {

@@ -18,6 +18,7 @@ import updateCurrentUser from '@/controllers/v1/user/update_current_user';
 import deleteCurrentUser from '@/controllers/v1/user/delete_current_user';
 import getAllUser from '@/controllers/v1/user/get_all_user';
 import { query } from 'winston';
+import getUser from '@/controllers/v1/user/get_user';
 
 /**
  * Models
@@ -47,5 +48,7 @@ router.delete(
 );
 
 router.get('/', authenticate, authorize([Permissions.ADMIN]), getAllUser);
+
+router.get('/:userId', authenticate, authorize([Permissions.ADMIN]), getUser);
 
 export default router;

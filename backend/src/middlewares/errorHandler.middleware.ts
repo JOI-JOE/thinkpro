@@ -28,22 +28,28 @@ import { config } from '@/config';
 import { JsonWebTokenError, TokenExpiredError } from 'jsonwebtoken';
 import { MongooseError } from 'mongoose';
 
-// Hàm xử lý lỗi validate từ Zod và trả về response lỗi chuẩn cho client
-const formatZodError = (res: Response, error: z.ZodError) => {
-  const errors = error?.issues?.map((err) => ({
-    field: err.path.join('.'),
-    message: err.message,
-  }));
-
+/**
+ * Hàm xử lý và định dạng lỗi từ ZodError
+ * @param res - Đối tượng Response từ Express
+ * @param error - Đối tượng ZodError chứa thông tin lỗi validate
+ * @returns Response JSON với thông tin lỗi
+ */
+const formatZodError = (res: Response, error: ZodError): Response => {
+  const errors = error.issues?.length
+    ? error.issues.map((err) => ({
+        field: err.path.join('.'),
+        message: err.message,
+      }))
+    : [];
+  // Trả về response chuẩn hóa
   return res.status(HTTPSTATUS.BAD_REQUEST).json({
     success: false,
     message: 'Validation failed',
     error: {
-      message: 'Validation failed',
       code: ErrorCodeEnum.VALIDATION_ERROR,
       status: HTTPSTATUS.BAD_REQUEST,
+      details: errors,
     },
-    errors, // vẫn giữ nếu bạn cần render field cụ thể phía frontend
   });
 };
 
