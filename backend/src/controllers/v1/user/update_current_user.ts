@@ -28,17 +28,6 @@ const updateCurrentUser = asyncHandler(
       throw new NotFoundException('User not found');
     }
 
-    if (username) {
-      const existingUser = await User.findOne({
-        username,
-        _id: { $ne: req.userId },
-      });
-
-      if (existingUser) {
-        throw new ConflictException('Username already exists');
-      }
-    }
-
     if (username) user.username = username;
     if (phoneNumber) user.phoneNumber = phoneNumber;
     // if (password) user.password = password;

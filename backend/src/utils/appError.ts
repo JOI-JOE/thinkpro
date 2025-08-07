@@ -60,11 +60,7 @@ export class HttpException extends AppError {
 
 export class ForbiddenException extends HttpException {
   constructor(message = 'Forbidden Source', errorCode?: ErrorCodeEnumType) {
-    super(
-      message,
-      HTTPSTATUS.FORBIDDEN,
-      errorCode || ErrorCodeEnum.RESOURCE_NOT_FOUND,
-    );
+    super(message, HTTPSTATUS.FORBIDDEN, ErrorCodeEnum.RESOURCE_NOT_FOUND);
   }
 }
 
@@ -76,47 +72,31 @@ export class InternalServerException extends HttpException {
     super(
       message,
       HTTPSTATUS.INTERNAL_SERVER_ERROR,
-      errorCode || ErrorCodeEnum.INTERNAL_SERVER_ERROR,
+      ErrorCodeEnum.INTERNAL_SERVER_ERROR,
     );
   }
 }
 
 export class NotFoundException extends HttpException {
   constructor(message = 'Resource not found', errorCode?: ErrorCodeEnumType) {
-    super(
-      message,
-      HTTPSTATUS.NOT_FOUND,
-      errorCode || ErrorCodeEnum.RESOURCE_NOT_FOUND,
-    );
+    super(message, HTTPSTATUS.NOT_FOUND, ErrorCodeEnum.RESOURCE_NOT_FOUND);
   }
 }
 
 export class BadRequestException extends HttpException {
   constructor(message = 'Bad Request', errorCode?: ErrorCodeEnumType) {
-    super(
-      message,
-      HTTPSTATUS.BAD_REQUEST,
-      errorCode || ErrorCodeEnum.VALIDATION_ERROR,
-    );
+    super(message, HTTPSTATUS.BAD_REQUEST, ErrorCodeEnum.VALIDATION_ERROR);
   }
 }
 
 export class UnauthorizedException extends HttpException {
   constructor(message = 'Unauthorized Access', errorCode?: ErrorCodeEnumType) {
-    super(
-      message,
-      HTTPSTATUS.UNAUTHORIZED,
-      errorCode || ErrorCodeEnum.ACCESS_UNAUTHORIZED,
-    );
+    super(message, HTTPSTATUS.UNAUTHORIZED, ErrorCodeEnum.ACCESS_UNAUTHORIZED);
   }
 }
 
 export class ConflictException extends HttpException {
   constructor(message = 'Conflict', errorCode?: ErrorCodeEnumType) {
-    super(
-      message,
-      HTTPSTATUS.CONFLICT,
-      errorCode || ErrorCodeEnum.DATA_CONFLICT,
-    );
+    super(message, HTTPSTATUS.CONFLICT, ErrorCodeEnum.DATA_CONFLICT);
   }
 }
