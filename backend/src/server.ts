@@ -13,7 +13,14 @@ import { config } from '@/config';
 import limiter from '@/lib/express_rate_limits';
 import { connectToDatabase, disconnectFromDatabase } from './lib/mongoose';
 import { logger } from '@/lib/winston';
-import { errorHandler } from '@/middlewares/errorHandler.middleware';
+
+/**
+ * Middleware
+ */
+import { zodErrorHandler } from './middlewares/errorHandlers/zod.handler';
+import { dbErrorHandler } from './middlewares/errorHandlers/db.handler';
+import { authErrorHandler } from './middlewares/errorHandlers/auth.handler';
+import { fallbackErrorHandler } from './middlewares/errorHandlers/fallback.handler';
 
 /**
  * Router
@@ -89,7 +96,14 @@ app.use(limiter);
 
     app.use('/api/v1', v1Routes);
 
-    app.use(errorHandler);
+    // ----------------------------------------
+    // Áp dụng các Middleware Bắt Lỗi theo thứ tự ưu tiên
+    // ----------------------------------------
+    app.use(zodErrorHandler);
+    app.use(dbErrorHandler);
+    app.use(authErrorHandler);
+    // Đặt middleware cuối cùng để xử lý tất cả lỗi còn lại
+    app.use(fallbackErrorHandler);
 
     app.listen(config.PORT, () => {
       logger.info(`Server running http://localhost:${config.PORT}`);
